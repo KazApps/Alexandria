@@ -167,8 +167,8 @@ TUNE_PARAM(conthistoryTTMalusMax, 385, 1, 2048, 64, 0.002)
 // Corrhist
 TUNE_PARAM(corrhistoryPawnWeight, 29, 1, 256, 4, 0.002)
 TUNE_PARAM(corrhistoryNonPawnWeight, 34, 1, 256, 4, 0.002)
-TUNE_PARAM(contCorrthistoryWeight1, 26, 1, 256, 4, 0.002)
-TUNE_PARAM(contCorrthistoryWeight2, 32, 1, 256, 4, 0.002)
+TUNE_PARAM(contCorrthistoryWeight1, 20, 1, 256, 4, 0.002)
+TUNE_PARAM(contCorrthistoryWeight2, 24, 1, 256, 4, 0.002)
 
 // Roothist
 TUNE_PARAM(roothistoryBonusMul, 225, 1, 1500, 32, 0.002)
