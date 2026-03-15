@@ -29,7 +29,7 @@ int history_malus(const int depth);
 [[nodiscard]] int GetCapthistScore(const Position* pos, const SearchData* sd, const Move move);
 [[nodiscard]] int GetHistoryScore(const Position* pos, const SearchData* sd, const Move move, const SearchStack* ss, const bool rootNode);
 [[nodiscard]] int GetHistoryScoreSearch(const Position *pos, const SearchData *sd, const Move move, const SearchStack *ss, const bool rootNode);
-[[nodiscard]] int GetCorrHistAdjustment(const Position *pos, const SearchData *sd, const SearchStack *ss);
+[[nodiscard]] int GetCorrHistAdjustment(const Position *pos, const std::vector<ZobristKey>& keyHistory, const SearchData *sd);
 // Clean all the history tables
 void CleanHistories(SearchData* sd);
 // Updates history heuristics for a single move
@@ -40,4 +40,4 @@ void updateCapthistScore(const Position* pos, SearchData* sd, const Move move, i
 void updateSingleCHScore(SearchStack* ss, const Move move, const int bonus, const int offset);
 
 // Corrhist stuff
-void updateCorrHistScore(const Position *pos, SearchData *sd, const SearchStack* ss, const int depth, const int diff);
+void updateCorrHistScore(const Position *pos, const std::vector<ZobristKey>& keyHistory, SearchData *sd, const int depth, const int diff);

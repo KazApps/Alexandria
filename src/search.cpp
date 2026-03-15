@@ -500,7 +500,7 @@ int Negamax(int alpha, int beta, int depth, const bool cutNode, ThreadData* td, 
     else if (ttHit) {
         // If the value in the TT is valid we use that, otherwise we call the static evaluation function
         rawEval = ttEval != SCORE_NONE ? ttEval : EvalPosition(pos, &td->FTable);
-        auto correction = GetCorrHistAdjustment(pos, sd, ss);
+        auto correction = GetCorrHistAdjustment(pos, td->keyHistory, sd);
         eval = ss->staticEval = adjustEval(pos,correction,  rawEval);
 
         // We can also use the tt score as a more accurate form of eval
@@ -511,7 +511,7 @@ int Negamax(int alpha, int beta, int depth, const bool cutNode, ThreadData* td, 
     else {
         // If we don't have anything in the TT we have to call evalposition
         rawEval = EvalPosition(pos, &td->FTable);
-        auto correction = GetCorrHistAdjustment(pos, sd, ss);
+        auto correction = GetCorrHistAdjustment(pos, td->keyHistory, sd);
         eval = ss->staticEval = adjustEval(pos,correction,  rawEval);
         // Save the eval into the TT
         StoreTTEntry(pos->getPoskey(), NOMOVE, SCORE_NONE, rawEval, HFNONE, 0, pvNode, ttPv);
@@ -931,7 +931,7 @@ int Negamax(int alpha, int beta, int depth, const bool cutNode, ThreadData* td, 
         && (!bestMove || !isTactical(bestMove))
         &&  !(bound == HFLOWER && bestScore <= ss->staticEval)
         &&  !(bound == HFUPPER && bestScore >= ss->staticEval)) {
-        updateCorrHistScore(pos, sd, ss, depth, bestScore - ss->staticEval);
+        updateCorrHistScore(pos, td->keyHistory, sd, depth, bestScore - ss->staticEval);
     }
 
     if (!excludedMove) {
@@ -997,7 +997,7 @@ int Quiescence(int alpha, int beta, int depth, ThreadData* td, SearchStack* ss) 
         if (ttHit) {
             // If the value in the TT is valid we use that, otherwise we call the static evaluation function
             rawEval = tte.eval != SCORE_NONE ? tte.eval : EvalPosition(pos, &td->FTable);
-            auto correction = GetCorrHistAdjustment(pos, sd, ss);
+            auto correction = GetCorrHistAdjustment(pos, td->keyHistory, sd);
             bestScore = ss->staticEval = adjustEval(pos,correction,  rawEval);
 
             // We can also use the TT score as a more accurate form of eval
@@ -1008,7 +1008,7 @@ int Quiescence(int alpha, int beta, int depth, ThreadData* td, SearchStack* ss) 
             // If we don't have any useful info in the TT just call Evalpos
         else {
             rawEval = EvalPosition(pos, &td->FTable);
-            auto correction = GetCorrHistAdjustment(pos, sd, ss);
+            auto correction = GetCorrHistAdjustment(pos, td->keyHistory, sd);
             bestScore = ss->staticEval = adjustEval(pos,correction,  rawEval);
             StoreTTEntry(pos->getPoskey(), NOMOVE, SCORE_NONE, rawEval, HFNONE, 0, false, ttPv);
         }

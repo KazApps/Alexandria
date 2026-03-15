@@ -141,7 +141,7 @@ int GetRHScore(const Position *pos, const SearchData *sd, const Move move) {
 // Returns the history score of a move
 int GetCHScore(const SearchStack *ss, const Move move) {
     return GetSingleCHScore(ss, move, 1) + GetSingleCHScore(ss, move, 2)
-    + GetSingleCHScore(ss, move, 4) + GetSingleCHScore(ss, move, 6);
+           + GetSingleCHScore(ss, move, 4) + GetSingleCHScore(ss, move, 6);
 }
 
 int GetSingleCHScore(const SearchStack *ss, const Move move, const int offset) {
@@ -165,27 +165,44 @@ void updateSingleCorrHistScore(int &entry, const int bonus) {
     entry = std::clamp(entry, -CORRHIST_MAX, CORRHIST_MAX);
 }
 
-void updateCorrHistScore(const Position *pos, SearchData *sd, const SearchStack *ss, const int depth, const int diff) {
+void updateCorrHistScore(const Position *pos, const std::vector<ZobristKey> &keyHistory, SearchData *sd, const int depth, const int diff) {
     int bonus = std::clamp(diff * depth / 8, -CORRHIST_MAX / 4, CORRHIST_MAX / 4);
 
     updateSingleCorrHistScore(sd->pawnCorrHist[pos->side][pos->state().pawnKey % CORRHIST_SIZE], bonus);
     updateSingleCorrHistScore(sd->whiteNonPawnCorrHist[pos->side][pos->state().whiteNonPawnKey % CORRHIST_SIZE], bonus);
     updateSingleCorrHistScore(sd->blackNonPawnCorrHist[pos->side][pos->state().blackNonPawnKey % CORRHIST_SIZE], bonus);
 
-    if ((ss - 1)->move && (ss - 2)->move)
-        updateSingleCorrHistScore(sd->contCorrHist[pos->side][PieceTypeTo((ss - 1)->move)][PieceTypeTo((ss - 2)->move)],
-                                  bonus);
+    const auto updateCont = [&](const uint64_t offset) {
+        if (keyHistory.size() >= offset) {
+            updateSingleCorrHistScore(sd->contCorrHist[pos->side][
+                       (pos->state().posKey ^ keyHistory[keyHistory.size() - offset]) % CORRHIST_SIZE], bonus);
+        }
+    };
+
+    updateCont(1);
+    updateCont(2);
 }
 
-int GetCorrHistAdjustment(const Position *pos, const SearchData *sd, const SearchStack *ss) {
+int GetCorrHistAdjustment(const Position *pos, const std::vector<ZobristKey> &keyHistory, const SearchData *sd) {
     int adjustment = 0;
 
     adjustment += corrhistoryPawnWeight() * sd->pawnCorrHist[pos->side][pos->state().pawnKey % CORRHIST_SIZE];
-    adjustment += corrhistoryNonPawnWeight() * sd->whiteNonPawnCorrHist[pos->side][pos->state().whiteNonPawnKey % CORRHIST_SIZE];
-    adjustment += corrhistoryNonPawnWeight() * sd->blackNonPawnCorrHist[pos->side][pos->state().blackNonPawnKey % CORRHIST_SIZE];
+    adjustment += corrhistoryNonPawnWeight() * sd->whiteNonPawnCorrHist[pos->side][
+        pos->state().whiteNonPawnKey % CORRHIST_SIZE];
+    adjustment += corrhistoryNonPawnWeight() * sd->blackNonPawnCorrHist[pos->side][
+        pos->state().blackNonPawnKey % CORRHIST_SIZE];
 
-    if ((ss - 1)->move && (ss - 2)->move)
-        adjustment += contCorrthistoryWeight() * sd->contCorrHist[pos->side][PieceTypeTo((ss - 1)->move)][PieceTypeTo((ss - 2)->move)];
+    const auto contAdjustment = [&](const uint64_t offset, int32_t weight) {
+        if (keyHistory.size() >= offset) {
+            return weight * sd->contCorrHist[pos->side][
+                       (pos->state().posKey ^ keyHistory[keyHistory.size() - offset]) % CORRHIST_SIZE];
+        } else {
+            return 0;
+        }
+    };
+
+    adjustment += contAdjustment(1, contCorrthistoryWeight1());
+    adjustment += contAdjustment(2, contCorrthistoryWeight2());
 
     return adjustment / CORRHIST_GRAIN;
 }

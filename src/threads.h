@@ -67,7 +67,7 @@ struct SearchData {
     int pawnCorrHist[2][CORRHIST_SIZE] = {};
     int whiteNonPawnCorrHist[2][CORRHIST_SIZE] = {};
     int blackNonPawnCorrHist[2][CORRHIST_SIZE] = {};
-    int contCorrHist[2][6 * 64][6 * 64] = {};
+    int contCorrHist[2][CORRHIST_SIZE] = {};
 };
 
 // a collection of all the data a thread needs to conduct a search
